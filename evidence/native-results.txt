@@ -1,0 +1,103 @@
+Native Apache Kafka 4.1.2 | consumer | KEY_MODE=user_id
+%3|1795725951.780|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:49469/bootstrap]: 127.0.0.1:49469/bootstrap: Connect to ipv4#127.0.0.1:49469 failed: Unknown error (after 2045ms in state CONNECT)
+%3|1795725951.850|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:49468/bootstrap]: 127.0.0.1:49468/bootstrap: Connect to ipv4#127.0.0.1:49468 failed: Unknown error (after 2052ms in state CONNECT)
+%3|1795725951.891|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:49470/bootstrap]: 127.0.0.1:49470/bootstrap: Connect to ipv4#127.0.0.1:49470 failed: Unknown error (after 2031ms in state CONNECT)
+2026-11-26 23:45:53,743 WARNING Waiting for Kafka: KafkaError{code=_TRANSPORT,val=-195,str="Failed to get metadata: Local: Broker transport failure"}
+%3|1795725953.854|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:49469/bootstrap]: 127.0.0.1:49469/bootstrap: Connect to ipv4#127.0.0.1:49469 failed: Unknown error (after 2042ms in state CONNECT, 1 identical error(s) suppressed)
+%3|1795725953.931|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:49468/bootstrap]: 127.0.0.1:49468/bootstrap: Connect to ipv4#127.0.0.1:49468 failed: Unknown error (after 2057ms in state CONNECT, 1 identical error(s) suppressed)
+%3|1795725953.994|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:49470/bootstrap]: 127.0.0.1:49470/bootstrap: Connect to ipv4#127.0.0.1:49470 failed: Unknown error (after 2058ms in state CONNECT, 1 identical error(s) suppressed)
+2026-11-26 23:45:56,896 INFO TOPIC_READY events
+2026-11-26 23:45:56,896 INFO TOPIC_READY events.dlt
+2026-11-26 23:46:08,831 INFO TOPIC_READY events
+2026-11-26 23:46:08,831 INFO TOPIC_READY events.dlt
+events min.insync.replicas=2
+2026-11-26 23:47:06,937 INFO COMMIT worker=1 reason=timer events[0] next=51
+2026-11-26 23:47:07,435 INFO SINK worker=1 events[0]@65
+ACTION: abrupt termination of consumer-1 (Windows TerminateProcess)
+2026-11-26 23:47:04,061 INFO ASSIGNED worker=2 partitions=[1]
+2026-11-26 23:47:04,316 INFO FIRST_READ worker=2 events[1] offset=0
+2026-11-26 23:47:13,210 INFO REVOKED worker=2 partitions=[1]
+2026-11-26 23:47:13,227 INFO ASSIGNED worker=2 partitions=[0, 1]
+2026-11-26 23:47:13,243 INFO FIRST_READ worker=2 events[0] offset=51
+2026-11-26 23:47:13,259 INFO DEDUP worker=2 events[0]@51
+2026-11-26 23:47:13,310 INFO DEDUP worker=2 events[0]@52
+7box7 2026-11-26T23:47:18+03:00
+generated=484 acknowledged=484 users=36
+sink=470 poison_expected=14 dlt_unique=14 dlt_replays=0
+seq_gaps_in_generated=0 missing=0 missing_acknowledged=0
+dedup_discarded=15 late_events=0 order_inversions=0
+wrong_destination_or_data=0 invalid_dlt_headers=0 unexpected_events=0
+VERIFY OK
+
+---------------------------------------------------------------------------
+
+Native Apache Kafka 4.1.2 | brokers | KEY_MODE=user_id
+%3|1795726314.492|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:64426/bootstrap]: 127.0.0.1:64426/bootstrap: Connect to ipv4#127.0.0.1:64426 failed: Unknown error (after 2037ms in state CONNECT)
+%3|1795726314.554|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:64427/bootstrap]: 127.0.0.1:64427/bootstrap: Connect to ipv4#127.0.0.1:64427 failed: Unknown error (after 2034ms in state CONNECT)
+%3|1795726314.602|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:64425/bootstrap]: 127.0.0.1:64425/bootstrap: Connect to ipv4#127.0.0.1:64425 failed: Unknown error (after 2018ms in state CONNECT)
+2026-11-26 23:51:56,464 WARNING Waiting for Kafka: KafkaError{code=_TRANSPORT,val=-195,str="Failed to get metadata: Local: Broker transport failure"}
+%3|1795726316.553|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:64426/bootstrap]: 127.0.0.1:64426/bootstrap: Connect to ipv4#127.0.0.1:64426 failed: Unknown error (after 2029ms in state CONNECT, 1 identical error(s) suppressed)
+%3|1795726316.611|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:64427/bootstrap]: 127.0.0.1:64427/bootstrap: Connect to ipv4#127.0.0.1:64427 failed: Unknown error (after 2025ms in state CONNECT, 1 identical error(s) suppressed)
+%3|1795726316.665|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:64425/bootstrap]: 127.0.0.1:64425/bootstrap: Connect to ipv4#127.0.0.1:64425 failed: Unknown error (after 2015ms in state CONNECT, 1 identical error(s) suppressed)
+2026-11-26 23:52:00,658 INFO TOPIC_READY events
+2026-11-26 23:52:00,658 INFO TOPIC_READY events.dlt
+events min.insync.replicas=2
+BEFORE (partition, leader, ISR): [(0, 2, [2, 3, 1]), (1, 3, [3, 1, 2]), (2, 1, [1, 2, 3])]
+ACTION: stopped broker 2, leader of partition 0
+ONE DOWN (partition, leader, ISR): [(0, 3, [3, 1]), (1, 3, [3, 1]), (2, 1, [1, 3])]
+2026-11-26 23:52:14,470 INFO PRODUCED worker=1 count=100 events[0]@177
+ACTION: stopped broker 1; broker 3 remains
+2026-11-26 23:52:27,769 WARNING DELIVERY_FAILED topic=events error=KafkaError{code=_MSG_TIMED_OUT,val=-192,str="Local: Message timed out"}
+consumer-1 log has no new errors during the sample
+ACTION: restarted brokers 2 and 1
+RECOVERED (partition, leader, ISR): [(0, 3, [3, 1, 2]), (1, 3, [3, 1, 2]), (2, 3, [3, 1, 2])]
+2026-11-26 23:52:44,679 INFO PRODUCED worker=1 count=200 events[0]@340
+7box7 2026-11-26T23:52:44+03:00
+generated=615 acknowledged=615 users=36
+sink=601 poison_expected=14 dlt_unique=14 dlt_replays=0
+seq_gaps_in_generated=0 missing=0 missing_acknowledged=0
+dedup_discarded=0 late_events=0 order_inversions=0
+wrong_destination_or_data=0 invalid_dlt_headers=0 unexpected_events=0
+VERIFY OK
+
+---------------------------------------------------------------------------
+
+Native Apache Kafka 4.1.2 | keys-user_id | KEY_MODE=user_id
+%3|1795725797.321|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:64874/bootstrap]: 127.0.0.1:64874/bootstrap: Connect to ipv4#127.0.0.1:64874 failed: Unknown error (after 2042ms in state CONNECT)
+%3|1795725797.367|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:64873/bootstrap]: 127.0.0.1:64873/bootstrap: Connect to ipv4#127.0.0.1:64873 failed: Unknown error (after 2029ms in state CONNECT)
+%3|1795725797.446|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:64872/bootstrap]: 127.0.0.1:64872/bootstrap: Connect to ipv4#127.0.0.1:64872 failed: Unknown error (after 2046ms in state CONNECT)
+2026-11-26 23:43:19,285 WARNING Waiting for Kafka: KafkaError{code=_TRANSPORT,val=-195,str="Failed to get metadata: Local: Broker transport failure"}
+%3|1795725799.410|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:64874/bootstrap]: 127.0.0.1:64874/bootstrap: Connect to ipv4#127.0.0.1:64874 failed: Unknown error (after 2043ms in state CONNECT, 1 identical error(s) suppressed)
+%3|1795725799.487|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:64873/bootstrap]: 127.0.0.1:64873/bootstrap: Connect to ipv4#127.0.0.1:64873 failed: Unknown error (after 2058ms in state CONNECT, 1 identical error(s) suppressed)
+%3|1795725799.534|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:64872/bootstrap]: 127.0.0.1:64872/bootstrap: Connect to ipv4#127.0.0.1:64872 failed: Unknown error (after 2041ms in state CONNECT, 1 identical error(s) suppressed)
+2026-11-26 23:43:21,430 INFO TOPIC_READY events
+2026-11-26 23:43:21,430 INFO TOPIC_READY events.dlt
+events min.insync.replicas=2
+7box7 2026-11-26T23:44:22+03:00
+generated=650 acknowledged=650 users=36
+sink=642 poison_expected=8 dlt_unique=8 dlt_replays=0
+seq_gaps_in_generated=0 missing=0 missing_acknowledged=0
+dedup_discarded=0 late_events=0 order_inversions=0
+wrong_destination_or_data=0 invalid_dlt_headers=0 unexpected_events=0
+VERIFY OK
+
+---------------------------------------------------------------------------
+
+Native Apache Kafka 4.1.2 | keys-none | KEY_MODE=none
+%3|1795725869.189|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:65107/bootstrap]: 127.0.0.1:65107/bootstrap: Connect to ipv4#127.0.0.1:65107 failed: Unknown error (after 2051ms in state CONNECT)
+%3|1795725869.251|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:65105/bootstrap]: 127.0.0.1:65105/bootstrap: Connect to ipv4#127.0.0.1:65105 failed: Unknown error (after 2051ms in state CONNECT)
+%3|1795725869.314|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:65106/bootstrap]: 127.0.0.1:65106/bootstrap: Connect to ipv4#127.0.0.1:65106 failed: Unknown error (after 2053ms in state CONNECT)
+2026-11-26 23:44:31,155 WARNING Waiting for Kafka: KafkaError{code=_TRANSPORT,val=-195,str="Failed to get metadata: Local: Broker transport failure"}
+%3|1795725871.277|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:65107/bootstrap]: 127.0.0.1:65107/bootstrap: Connect to ipv4#127.0.0.1:65107 failed: Unknown error (after 2058ms in state CONNECT, 1 identical error(s) suppressed)
+%3|1795725871.340|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:65105/bootstrap]: 127.0.0.1:65105/bootstrap: Connect to ipv4#127.0.0.1:65105 failed: Unknown error (after 2057ms in state CONNECT, 1 identical error(s) suppressed)
+%3|1795725871.401|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:65106/bootstrap]: 127.0.0.1:65106/bootstrap: Connect to ipv4#127.0.0.1:65106 failed: Unknown error (after 2056ms in state CONNECT, 1 identical error(s) suppressed)
+2026-11-26 23:44:35,470 INFO TOPIC_READY events
+2026-11-26 23:44:35,470 INFO TOPIC_READY events.dlt
+events min.insync.replicas=2
+7box7 2026-11-26T23:45:45+03:00
+generated=718 acknowledged=718 users=36
+sink=705 poison_expected=13 dlt_unique=13 dlt_replays=0
+seq_gaps_in_generated=0 missing=0 missing_acknowledged=0
+dedup_discarded=0 late_events=104 order_inversions=120
+wrong_destination_or_data=0 invalid_dlt_headers=0 unexpected_events=0
+VERIFY OK
