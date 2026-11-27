@@ -1,0 +1,27 @@
+name: Verify Kafka with Docker Compose
+on:
+  push:
+    branches: ["verify/docker-compose"]
+permissions:
+  contents: read
+jobs:
+  experiments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        experiment: [consumer, brokers, keys]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose
+        run: docker compose --profile tools config --quiet
+      - name: Run Kafka experiment
+        shell: pwsh
+        run: ./experiments.ps1 -Experiment ${{ matrix.experiment }}
+      - name: Collect verification output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kafka-${{ matrix.experiment }}
+          path: evidence/raw/**/*.txt
