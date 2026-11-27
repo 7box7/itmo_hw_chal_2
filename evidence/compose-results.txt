@@ -1,0 +1,76 @@
+GitHub Actions run 45959743094
+https://github.com/7box7/itmo_hw_chal_2/actions/runs/45959743094
+Source commit 4b67b3a547e37cc3c57870e5a2d04ebd52c44171
+Logs below contain selected experiment lines without the CI timestamp prefix.
+
+=== Consumer SIGKILL ===
+Project=itmo-kafka-consumer-20261127-073744 KEY_MODE=user_id 2026-11-27T07:37:44.5200176+00:00
+Hypothesis: the new owner resumes from the committed next offset. Sink writes after that checkpoint are replayed and deduplicated.
+ACTION docker compose kill -s SIGKILL consumer-1
+2026-11-27 07:38:44,648 INFO COMMIT worker=1 reason=timer events[0] next=208
+2026-11-27 07:38:45,361 INFO SINK worker=1 events[0]@227
+2026-11-27 07:38:52,061 INFO ASSIGNED worker=2 partitions=[0, 1]
+2026-11-27 07:38:52,072 INFO FIRST_READ worker=2 events[0] offset=208
+2026-11-27 07:38:52,089 INFO DEDUP worker=2 events[0]@208
+7box7 2026-11-27T07:38:57+00:00
+generated=772 acknowledged=772 users=36
+sink=755 poison_expected=17 dlt_unique=17 dlt_replays=0
+seq_gaps_in_generated=0 missing=0 missing_acknowledged=0
+dedup_discarded=20 late_events=0 order_inversions=0
+wrong_destination_or_data=0 invalid_dlt_headers=0 unexpected_events=0
+VERIFY OK
+
+=== Broker outage ===
+Project=itmo-kafka-brokers-20261127-073739 KEY_MODE=user_id 2026-11-27T07:37:39.4665336+00:00
+Hypothesis: two controllers still form a quorum and two ISR replicas allow acks=all. One remaining node cannot form a quorum or meet min ISR.
+	Topic: events	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 3,1,2	Elr: 	LastKnownElr:
+	Topic: events	Partition: 1	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3	Elr: 	LastKnownElr:
+	Topic: events	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 2,3,1	Elr: 	LastKnownElr:
+ACTION stop kafka-3 (leader of events[0])
+	Topic: events	Partition: 0	Leader: 1	Replicas: 3,1,2	Isr: 1,2	Elr: 	LastKnownElr:
+	Topic: events	Partition: 1	Leader: 1	Replicas: 1,2,3	Isr: 1,2	Elr: 	LastKnownElr:
+	Topic: events	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 2,1	Elr: 	LastKnownElr:
+2026-11-27 07:38:01,994 INFO PRODUCED worker=1 count=1 events[0]@0
+2026-11-27 07:38:08,188 INFO PRODUCED worker=1 count=100 events[0]@165
+2026-11-27 07:38:13,543 INFO PRODUCED worker=1 count=200 events[0]@331
+2026-11-27 07:38:18,803 INFO PRODUCED worker=1 count=300 events[2]@199
+ACTION stop kafka-1
+2026-11-27 07:38:32,922 WARNING DELIVERY_FAILED topic=events error=KafkaError{code=_MSG_TIMED_OUT,val=-192,str="Local: Message timed out"}
+2026-11-27 07:38:20,708 INFO SINK worker=1 events[0]@559
+2026-11-27 07:38:20,725 INFO SINK worker=1 events[0]@560
+2026-11-27 07:38:20,745 INFO SINK worker=1 events[0]@561
+2026-11-27 07:38:20,764 INFO SINK worker=1 events[0]@562
+2026-11-27 07:38:20,811 INFO SINK worker=1 events[0]@563
+2026-11-27 07:38:20,804 INFO SINK worker=2 events[1]@225
+ACTION start kafka-3 and kafka-1
+	Topic: events	Partition: 0	Leader: 2	Replicas: 3,1,2	Isr: 2,3,1	Elr: 	LastKnownElr:
+	Topic: events	Partition: 1	Leader: 2	Replicas: 1,2,3	Isr: 2,3,1	Elr: 	LastKnownElr:
+	Topic: events	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 2,3,1	Elr: 	LastKnownElr:
+2026-11-27 07:38:45,751 INFO PRODUCED worker=1 count=400 events[0]@662
+7box7 2026-11-27T07:38:46+00:00
+generated=1222 acknowledged=1222 users=36
+sink=1199 poison_expected=23 dlt_unique=23 dlt_replays=0
+seq_gaps_in_generated=0 missing=0 missing_acknowledged=0
+dedup_discarded=0 late_events=0 order_inversions=0
+wrong_destination_or_data=0 invalid_dlt_headers=0 unexpected_events=0
+VERIFY OK
+
+=== Key mode comparison ===
+Project=itmo-kafka-keys-user_id-20261127-073735 KEY_MODE=user_id 2026-11-27T07:37:35.4262543+00:00
+Hypothesis: a stable user_id key preserves order within each user. Keyless records can cross partitions and finish out of order.
+7box7 2026-11-27T07:38:23+00:00
+generated=1343 acknowledged=1343 users=36
+sink=1314 poison_expected=29 dlt_unique=29 dlt_replays=0
+seq_gaps_in_generated=0 missing=0 missing_acknowledged=0
+dedup_discarded=0 late_events=0 order_inversions=0
+wrong_destination_or_data=0 invalid_dlt_headers=0 unexpected_events=0
+VERIFY OK
+Project=itmo-kafka-keys-none-20261127-073735 KEY_MODE=none 2026-11-27T07:38:29.5864692+00:00
+Hypothesis: a stable user_id key preserves order within each user. Keyless records can cross partitions and finish out of order.
+7box7 2026-11-27T07:39:03+00:00
+generated=1337 acknowledged=1337 users=36
+sink=1309 poison_expected=28 dlt_unique=28 dlt_replays=0
+seq_gaps_in_generated=0 missing=0 missing_acknowledged=0
+dedup_discarded=0 late_events=45 order_inversions=56
+wrong_destination_or_data=0 invalid_dlt_headers=0 unexpected_events=0
+VERIFY OK

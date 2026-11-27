@@ -49,6 +49,7 @@ x-producer: &producer
 x-consumer: &consumer
   <<: *app
   command: ["consumer"]
+  restart: "${CONSUMER_RESTART_POLICY:-on-failure}"
   depends_on: *ready
 
 services:

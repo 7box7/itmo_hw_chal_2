@@ -11,7 +11,7 @@ New-Item -ItemType Directory -Path $outputDir -Force | Out-Null
 $producers = @('producer-1', 'producer-2', 'producer-3')
 $brokerBootstrap = 'kafka-1:19092,kafka-2:19092,kafka-3:19092'
 $previousEnv = @{}
-foreach ($name in @('KEY_MODE', 'COMMIT_INTERVAL_MS', 'COMMIT_LOG', 'EVENTS_PER_SECOND', 'PROCESSING_DELAY_MS', 'NO_COLOR')) {
+foreach ($name in @('KEY_MODE', 'COMMIT_INTERVAL_MS', 'COMMIT_LOG', 'CONSUMER_RESTART_POLICY', 'EVENTS_PER_SECOND', 'PROCESSING_DELAY_MS', 'NO_COLOR')) {
     $previousEnv[$name] = [Environment]::GetEnvironmentVariable($name)
 }
 $env:NO_COLOR = '1'
@@ -37,6 +37,8 @@ function BringUp([string]$Name, [string]$Mode, [int]$CommitMs, [bool]$VerboseCom
     $env:KEY_MODE = $Mode
     $env:COMMIT_INTERVAL_MS = "$CommitMs"
     $env:COMMIT_LOG = [string][int]$VerboseCommit
+    $env:CONSUMER_RESTART_POLICY = 'on-failure'
+    if ($Name -eq 'consumer') { $env:CONSUMER_RESTART_POLICY = 'no' }
     $env:EVENTS_PER_SECOND = '35'
     $env:PROCESSING_DELAY_MS = '16'
     Note "Project=$script:project KEY_MODE=$Mode $(Get-Date -Format o)"
@@ -80,26 +82,42 @@ function DrainAndVerify {
 }
 
 function RunConsumerExperiment {
-    BringUp 'consumer' 'user_id' 10000 $true
     try {
+        BringUp 'consumer' 'user_id' 10000 $true
         Note 'Hypothesis: the new owner resumes from the committed next offset. Sink writes after that checkpoint are replayed and deduplicated.'
-        $ready = WaitFor {
+        WaitFor {
             $logs = @(Compose @('logs', '--no-log-prefix', '--tail', '80', 'consumer-1'))
             $lastCommit = $logs | Select-String 'COMMIT worker=1 reason=timer' | Select-Object -Last 1
             $lastSink = $logs | Select-String 'SINK worker=1' | Select-Object -Last 1
             if ($lastCommit -and $lastSink -and $lastSink.LineNumber -gt $lastCommit.LineNumber + 4) {
-                @($lastCommit.Line, $lastSink.Line)
+                'checkpoint followed by sink writes'
             }
-        } 'consumer-1 committed an offset and saved further events'
-        Note ($ready -join [Environment]::NewLine)
+        } 'consumer-1 committed an offset and saved further events' | Out-Null
         Note 'ACTION docker compose kill -s SIGKILL consumer-1'
         Compose @('kill', '-s', 'SIGKILL', 'consumer-1') | Out-Host
+        $killedLogs = @(Compose @('logs', '--no-log-prefix', '--tail', '100', 'consumer-1'))
+        $lastCommit = $killedLogs | Select-String 'COMMIT worker=1 reason=timer' | Select-Object -Last 1
+        $lastSink = $killedLogs | Select-String 'SINK worker=1' | Select-Object -Last 1
+        $position = [regex]::Match($lastCommit.Line, 'events\[(\d+)\] next=(\d+)')
+        if (-not $position.Success) { throw 'Could not read the killed consumer checkpoint' }
+        $partition = $position.Groups[1].Value
+        $offset = $position.Groups[2].Value
+        Note $lastCommit.Line
+        Note $lastSink.Line
         $rebalance = WaitFor {
             $logs = @(Compose @('logs', '--no-log-prefix', 'consumer-2', 'consumer-3'))
-            if ($logs -match 'DEDUP worker=') {
-                $logs | Select-String 'ASSIGNED|REVOKED|FIRST_READ|DEDUP' | Select-Object -Last 14 | ForEach-Object Line
+            $firstRead = $logs | Select-String "FIRST_READ worker=(2|3) events\[$partition\] offset=$offset(?:\s|$)" | Select-Object -Last 1
+            if ($firstRead) {
+                $worker = $firstRead.Matches[0].Groups[1].Value
+                $assigned = $logs | Select-String "ASSIGNED worker=$worker " |
+                    Where-Object LineNumber -LT $firstRead.LineNumber | Select-Object -Last 1
+                $duplicate = $logs | Select-String "DEDUP worker=$worker events\[$partition\]@" |
+                    Where-Object LineNumber -GE $firstRead.LineNumber | Select-Object -First 1
+                if ($assigned -and $duplicate) {
+                    @($assigned.Line, $firstRead.Line, $duplicate.Line)
+                }
             }
-        } 'another consumer replays a sink write'
+        } 'another consumer reads the killed consumer checkpoint and deduplicates a replay'
         Note ($rebalance -join [Environment]::NewLine)
         DrainAndVerify
         Note ((Group 'kafka-1') -join [Environment]::NewLine)
@@ -108,8 +126,8 @@ function RunConsumerExperiment {
 }
 
 function RunBrokerExperiment {
-    BringUp 'brokers' 'user_id' 2000 $false
     try {
+        BringUp 'brokers' 'user_id' 2000 $true
         Note 'Hypothesis: two controllers still form a quorum and two ISR replicas allow acks=all. One remaining node cannot form a quorum or meet min ISR.'
         WaitFor {
             if ((Compose @('logs', '--no-log-prefix', '--tail', '20', 'producer-1')) -match 'PRODUCED') { 'Load started' }
@@ -142,7 +160,16 @@ function RunBrokerExperiment {
                 Select-String 'DELIVERY_FAILED|PRODUCER_RETRY' | Select-Object -Last 4 | ForEach-Object Line
         } 'producer reports failed deliveries'
         Note ($failed -join [Environment]::NewLine)
-        Note ((Compose @('logs', '--no-log-prefix', '--tail', '7', 'consumer-1')) -join [Environment]::NewLine)
+        $outageConsumers = @(Compose @('logs', '--no-log-prefix', '--since', $stoppedAt,
+            'consumer-1', 'consumer-2', 'consumer-3') |
+            Select-String 'COMMIT_FAILED|GroupCoordinator|POLL|LOST|SINK' |
+            Select-Object -Last 10 | ForEach-Object Line)
+        if ($outageConsumers.Count) {
+            Note ($outageConsumers -join [Environment]::NewLine)
+        }
+        else {
+            Note 'No sink writes or coordinator errors were logged by consumers in this sample.'
+        }
         Note "ACTION start $firstBroker and $secondBroker"
         $restartedAt = (Get-Date).ToUniversalTime().ToString('o')
         Compose @('start', $firstBroker, $secondBroker) | Out-Host
@@ -163,8 +190,8 @@ function RunBrokerExperiment {
 }
 
 function RunKeyExperiment([string]$Mode) {
-    BringUp "keys-$Mode" $Mode 2000 $false
     try {
+        BringUp "keys-$Mode" $Mode 2000 $false
         Note 'Hypothesis: a stable user_id key preserves order within each user. Keyless records can cross partitions and finish out of order.'
         Start-Sleep -Seconds 25
         DrainAndVerify
