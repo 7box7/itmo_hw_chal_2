@@ -9,7 +9,6 @@ Set-Location -LiteralPath $PSScriptRoot
 $outputDir = Join-Path $PSScriptRoot ('evidence/raw/' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 New-Item -ItemType Directory -Path $outputDir -Force | Out-Null
 $producers = @('producer-1', 'producer-2', 'producer-3')
-$brokerBootstrap = 'kafka-1:19092,kafka-2:19092,kafka-3:19092'
 $previousEnv = @{}
 foreach ($name in @('KEY_MODE', 'COMMIT_INTERVAL_MS', 'COMMIT_LOG', 'CONSUMER_RESTART_POLICY', 'EVENTS_PER_SECOND', 'PROCESSING_DELAY_MS', 'NO_COLOR')) {
     $previousEnv[$name] = [Environment]::GetEnvironmentVariable($name)
@@ -48,12 +47,12 @@ function BringUp([string]$Name, [string]$Mode, [int]$CommitMs, [bool]$VerboseCom
 
 function Topic([string]$Broker) {
     Compose @('exec', '-T', $Broker, '/opt/kafka/bin/kafka-topics.sh',
-        '--bootstrap-server', $brokerBootstrap, '--describe', '--topic', '^events$') -AllowFailure
+        '--bootstrap-server', 'localhost:19092', '--describe', '--topic', '^events$') -AllowFailure
 }
 
 function Group([string]$Broker) {
     Compose @('exec', '-T', $Broker, '/opt/kafka/bin/kafka-consumer-groups.sh',
-        '--bootstrap-server', $brokerBootstrap, '--describe', '--group', 'events-processor') -AllowFailure
+        '--bootstrap-server', 'localhost:19092', '--describe', '--group', 'events-processor') -AllowFailure
 }
 
 function WaitFor([scriptblock]$Probe, [string]$Label, [int]$Seconds = 70) {
@@ -170,11 +169,20 @@ function RunBrokerExperiment {
         else {
             Note 'No sink writes or coordinator errors were logged by consumers in this sample.'
         }
-        Note "ACTION start $firstBroker and $secondBroker"
+        Note "ACTION start $secondBroker to restore a two-node quorum"
         $restartedAt = (Get-Date).ToUniversalTime().ToString('o')
-        Compose @('start', $firstBroker, $secondBroker) | Out-Host
+        Compose @('start', $secondBroker) | Out-Host
+        $quorum = WaitFor {
+            $lines = @(Topic $secondBroker)
+            if (@($lines | Select-String 'Partition:\s*[012]\s+Leader:\s*[123].*Isr:\s*\d,\d(?:\s|$)').Count -eq 3) {
+                $lines
+            }
+        } 'two live brokers regain leadership and ISR' 120
+        Note ($quorum -join [Environment]::NewLine)
+        Note "ACTION start $firstBroker to restore all three replicas"
+        Compose @('start', $firstBroker) | Out-Host
         $recovered = WaitFor {
-            $lines = @(Topic $lastBroker)
+            $lines = @(Topic $firstBroker)
             if (@($lines | Select-String 'Isr:\s*\d,\d,\d(?:\s|$)').Count -eq 3) { $lines }
         } 'all three replicas regain ISR' 120
         Note ($recovered -join [Environment]::NewLine)
@@ -185,6 +193,11 @@ function RunBrokerExperiment {
         Note ($newDeliveries -join [Environment]::NewLine)
         DrainAndVerify
         Note ((Group $lastBroker) -join [Environment]::NewLine)
+    }
+    catch {
+        Note ((Compose @('ps', '-a') -AllowFailure) -join [Environment]::NewLine)
+        Note ((Compose @('logs', '--tail', '25', 'kafka-1', 'kafka-2', 'kafka-3') -AllowFailure) -join [Environment]::NewLine)
+        throw
     }
     finally { Compose @('down') -AllowFailure | Out-Host }
 }
