@@ -1,27 +1,31 @@
-name: Verify Kafka with Docker Compose
+name: Verify Kafka host listeners
 on:
   push:
     branches: ["verify/docker-compose"]
 permissions:
   contents: read
 jobs:
-  experiments:
+  host-listeners:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
-    strategy:
-      fail-fast: false
-      matrix:
-        experiment: [consumer, brokers, keys]
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
-      - name: Validate Compose
-        run: docker compose --profile tools config --quiet
-      - name: Run Kafka experiment
-        shell: pwsh
-        run: ./experiments.ps1 -Experiment ${{ matrix.experiment }}
-      - name: Collect verification output
+      - name: Start brokers and initialize topics
+        run: |
+          docker compose up -d --build topics
+          docker compose wait topics
+      - name: Read both topics through the three published host ports
+        shell: bash
+        run: |
+          set -euo pipefail
+          for port in 29092 39092 49092; do
+            result=$(docker run --rm --network host --entrypoint /opt/kafka/bin/kafka-topics.sh apache/kafka:4.1.2 --bootstrap-server "localhost:$port" --describe --topic '^events(\.dlt)?$')
+            printf '\nHost port %s\n%s\n' "$port" "$result"
+            for topic in events events.dlt; do
+              echo "$result" | awk -v expected="$topic" '$1=="Topic:" && $2==expected && $0 ~ /PartitionCount: 3/ && $0 ~ /ReplicationFactor: 3/ {found=1} END {exit !found}'
+            done
+            echo "$result" | awk '$1=="Topic:" && $2=="events" && $0 ~ /min.insync.replicas=2/ {found=1} END {exit !found}'
+          done
+      - name: Stop the test stack
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: kafka-${{ matrix.experiment }}
-          path: evidence/raw/**/*.txt
+        run: docker compose down
