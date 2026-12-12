@@ -1,0 +1,85 @@
+Source: https://github.com/7box7/itmo_hw_chal_2/actions/runs/49009487489
+
+=== Hadoop ===
+/lab/input/events.csv 209715244 bytes, replicated: replication=3, 13 block(s):  OK
+0. BP-777388547-172.18.0.2-1797099774488:blk_1073741825_1001 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.3:9866,DS-295b41b6-d7e9-445b-b80a-0e623d2c2950,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-15baa5f5-dfc7-46b8-8e24-a52adcde4dc8,DISK], DatanodeInfoWithStorage[172.18.0.4:9866,DS-cf0ee25f-dd10-4d8c-b3dc-a0aeed5ecb14,DISK]]
+1. BP-777388547-172.18.0.2-1797099774488:blk_1073741826_1002 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.3:9866,DS-295b41b6-d7e9-445b-b80a-0e623d2c2950,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-15baa5f5-dfc7-46b8-8e24-a52adcde4dc8,DISK], DatanodeInfoWithStorage[172.18.0.4:9866,DS-cf0ee25f-dd10-4d8c-b3dc-a0aeed5ecb14,DISK]]
+2. BP-777388547-172.18.0.2-1797099774488:blk_1073741827_1003 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.5:9866,DS-15baa5f5-dfc7-46b8-8e24-a52adcde4dc8,DISK], DatanodeInfoWithStorage[172.18.0.3:9866,DS-295b41b6-d7e9-445b-b80a-0e623d2c2950,DISK], DatanodeInfoWithStorage[172.18.0.4:9866,DS-cf0ee25f-dd10-4d8c-b3dc-a0aeed5ecb14,DISK]]
+3. BP-777388547-172.18.0.2-1797099774488:blk_1073741828_1004 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.4:9866,DS-cf0ee25f-dd10-4d8c-b3dc-a0aeed5ecb14,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-15baa5f5-dfc7-46b8-8e24-a52adcde4dc8,DISK], DatanodeInfoWithStorage[172.18.0.3:9866,DS-295b41b6-d7e9-445b-b80a-0e623d2c2950,DISK]]
+4. BP-777388547-172.18.0.2-1797099774488:blk_1073741829_1005 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.4:9866,DS-cf0ee25f-dd10-4d8c-b3dc-a0aeed5ecb14,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-15baa5f5-dfc7-46b8-8e24-a52adcde4dc8,DISK], DatanodeInfoWithStorage[172.18.0.3:9866,DS-295b41b6-d7e9-445b-b80a-0e623d2c2950,DISK]]
+5. BP-777388547-172.18.0.2-1797099774488:blk_1073741830_1006 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.5:9866,DS-15baa5f5-dfc7-46b8-8e24-a52adcde4dc8,DISK], DatanodeInfoWithStorage[172.18.0.4:9866,DS-cf0ee25f-dd10-4d8c-b3dc-a0aeed5ecb14,DISK], DatanodeInfoWithStorage[172.18.0.3:9866,DS-295b41b6-d7e9-445b-b80a-0e623d2c2950,DISK]]
+6. BP-777388547-172.18.0.2-1797099774488:blk_1073741831_1007 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.5:9866,DS-15baa5f5-dfc7-46b8-8e24-a52adcde4dc8,DISK], DatanodeInfoWithStorage[172.18.0.4:9866,DS-cf0ee25f-dd10-4d8c-b3dc-a0aeed5ecb14,DISK], DatanodeInfoWithStorage[172.18.0.3:9866,DS-295b41b6-d7e9-445b-b80a-0e623d2c2950,DISK]]
+7. BP-777388547-172.18.0.2-1797099774488:blk_1073741832_1008 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.3:9866,DS-295b41b6-d7e9-445b-b80a-0e623d2c2950,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-15baa5f5-dfc7-46b8-8e24-a52adcde4dc8,DISK], DatanodeInfoWithStorage[172.18.0.4:9866,DS-cf0ee25f-dd10-4d8c-b3dc-a0aeed5ecb14,DISK]]
+8. BP-777388547-172.18.0.2-1797099774488:blk_1073741833_1009 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.4:9866,DS-cf0ee25f-dd10-4d8c-b3dc-a0aeed5ecb14,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-15baa5f5-dfc7-46b8-8e24-a52adcde4dc8,DISK], DatanodeInfoWithStorage[172.18.0.3:9866,DS-295b41b6-d7e9-445b-b80a-0e623d2c2950,DISK]]
+9. BP-777388547-172.18.0.2-1797099774488:blk_1073741834_1010 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.5:9866,DS-15baa5f5-dfc7-46b8-8e24-a52adcde4dc8,DISK], DatanodeInfoWithStorage[172.18.0.3:9866,DS-295b41b6-d7e9-445b-b80a-0e623d2c2950,DISK], DatanodeInfoWithStorage[172.18.0.4:9866,DS-cf0ee25f-dd10-4d8c-b3dc-a0aeed5ecb14,DISK]]
+10. BP-777388547-172.18.0.2-1797099774488:blk_1073741835_1011 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.4:9866,DS-cf0ee25f-dd10-4d8c-b3dc-a0aeed5ecb14,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-15baa5f5-dfc7-46b8-8e24-a52adcde4dc8,DISK], DatanodeInfoWithStorage[172.18.0.3:9866,DS-295b41b6-d7e9-445b-b80a-0e623d2c2950,DISK]]
+11. BP-777388547-172.18.0.2-1797099774488:blk_1073741836_1012 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.5:9866,DS-15baa5f5-dfc7-46b8-8e24-a52adcde4dc8,DISK], DatanodeInfoWithStorage[172.18.0.4:9866,DS-cf0ee25f-dd10-4d8c-b3dc-a0aeed5ecb14,DISK], DatanodeInfoWithStorage[172.18.0.3:9866,DS-295b41b6-d7e9-445b-b80a-0e623d2c2950,DISK]]
+12. BP-777388547-172.18.0.2-1797099774488:blk_1073741837_1013 len=8388652 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.4:9866,DS-cf0ee25f-dd10-4d8c-b3dc-a0aeed5ecb14,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-15baa5f5-dfc7-46b8-8e24-a52adcde4dc8,DISK], DatanodeInfoWithStorage[172.18.0.3:9866,DS-295b41b6-d7e9-445b-b80a-0e623d2c2950,DISK]]
+Status: HEALTHY
+ Under-replicated blocks:	0 (0.0 %)
+=== Without combiner ===
+add_to_cart	867883,4338430281
+click	867883,4337562398
+purchase	867883,4339298164
+refund	867883,4340166047
+view	867449,4336694515
+=== With combiner ===
+add_to_cart	867883,4338430281
+click	867883,4337562398
+purchase	867883,4339298164
+refund	867883,4340166047
+view	867449,4336694515
+Same result, reducer input 4338981 -> 65
+/lab/input/events.csv 209715244 bytes, replicated: replication=3, 13 block(s):  Under replicated BP-777388547-172.18.0.2-1797099774488:blk_1073741825_1001. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+Status: HEALTHY
+ Under-replicated blocks:	13 (100.0 %)
+add_to_cart	867883,4338430281
+click	867883,4337562398
+purchase	867883,4339298164
+refund	867883,4340166047
+view	867449,4336694515
+Status: HEALTHY
+ Under-replicated blocks:	0 (0.0 %)
+VERIFY OK
+
+=== ClickHouse ===
+Code: 497. DB::Exception: Received from localhost:9000. DB::Exception: analyst_ro: Not enough privileges. To execute this query, it's necessary to have the grant INSERT(event_time, event_type, user_id, country, amount) ON lab.events. (ACCESS_DENIED)
+=== 01_hourly (10920 rows) ===
+add_to_cart	2026-09-01 00:00:00	540
+click	2026-09-01 00:00:00	1299
+purchase	2026-09-01 00:00:00	430
+refund	2026-09-01 00:00:00	93
+view	2026-09-01 00:00:00	2233
+add_to_cart	2026-09-01 01:00:00	600
+click	2026-09-01 01:00:00	1183
+purchase	2026-09-01 01:00:00	482
+refund	2026-09-01 01:00:00	85
+view	2026-09-01 01:00:00	2200
+add_to_cart	2026-09-01 02:00:00	629
+click	2026-09-01 02:00:00	1210
+=== 02_top_buyers (10 rows) ===
+64036	12695.44
+17137	11339.33
+59141	10801.06
+94000	10771.53
+67043	10615.43
+27176	10534.15
+46220	10311.43
+97479	10228.53
+30884	10212.59
+22235	10178.36
+=== 03_quantiles (5 rows) ===
+DE	[0,371.92,933.65]
+GB	[0,329.62,917.92]
+KZ	[0,360.55,934.62]
+RU	[0,369.62,918.51]
+US	[0,357.96,917.69]
+VERIFY OK
+
+=== Redis ===
+=== Redis settings ===
+=== Concurrent workload ===
+return 0 3 hw3:1797099740:28:window hw3:1797099740:28:accepted hw3:1797099740:28:rejected 120 1000: 81300.81 requests per second, p50=0.335 msec
+=== Decisions and TTL ===
+requests=10000 accepted=1000 rejected=9000 ttl_seconds=120
+VERIFY OK

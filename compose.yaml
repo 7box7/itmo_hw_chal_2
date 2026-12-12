@@ -1,0 +1,94 @@
+x-hadoop: &hadoop
+  image: apache/hadoop:3.5.0
+  user: root
+  init: true
+  environment:
+    HADOOP_CONF_DIR: /lab/conf
+    HADOOP_HEAPSIZE_MAX: 384
+    HDFS_NAMENODE_USER: root
+    HDFS_DATANODE_USER: root
+  volumes:
+    - ./hadoop/conf:/lab/conf:ro
+  entrypoint: ["/bin/bash", "-ec"]
+
+x-datanode: &datanode
+  <<: *hadoop
+  command: ["exec hdfs datanode"]
+  depends_on: [namenode]
+
+services:
+  namenode:
+    <<: *hadoop
+    hostname: namenode
+    command:
+      - |
+        if [ ! -f /data/nn/current/VERSION ]; then
+          hdfs namenode -format -nonInteractive
+        fi
+        exec hdfs namenode
+    ports: ["127.0.0.1:9870:9870"]
+    volumes:
+      - ./hadoop/conf:/lab/conf:ro
+      - namenode:/data/nn
+  datanode-1:
+    <<: *datanode
+    hostname: datanode-1
+    volumes: ["./hadoop/conf:/lab/conf:ro", "datanode-1:/data/dn"]
+  datanode-2:
+    <<: *datanode
+    hostname: datanode-2
+    volumes: ["./hadoop/conf:/lab/conf:ro", "datanode-2:/data/dn"]
+  datanode-3:
+    <<: *datanode
+    hostname: datanode-3
+    volumes: ["./hadoop/conf:/lab/conf:ro", "datanode-3:/data/dn"]
+  hdfs-init:
+    <<: *hadoop
+    build: ./hadoop
+    image: ddia-hw3-hadoop:local
+    depends_on: [datanode-1, datanode-2, datanode-3]
+    command:
+      - |
+        for i in {1..120}; do
+          if hdfs dfsadmin -report -live 2>/dev/null | grep -q '^Live datanodes (3):' &&
+             hdfs dfsadmin -safemode get 2>/dev/null | grep -q 'Safe mode is OFF'; then
+            exec hadoop jar /lab/events.jar Events seed /lab/input/events.csv
+          fi
+          sleep 1
+        done
+        echo 'HDFS did not become ready with three live DataNodes' >&2
+        exit 1
+  mapreduce:
+    <<: *hadoop
+    image: ddia-hw3-hadoop:local
+    profiles: [tools]
+    depends_on:
+      hdfs-init:
+        condition: service_completed_successfully
+    entrypoint: ["hadoop", "jar", "/lab/events.jar", "Events", "aggregate"]
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8
+    environment:
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: "${CLICKHOUSE_PASSWORD:-ddia-local-admin}"
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports: ["127.0.0.1:8123:8123", "127.0.0.1:9000:9000"]
+    volumes:
+      - clickhouse:/var/lib/clickhouse
+      - ./clickhouse/init:/docker-entrypoint-initdb.d:ro
+      - ./clickhouse/queries:/queries:ro
+  redis:
+    image: redis:7.4.2
+    command: ["redis-server", "/lab/redis.conf"]
+    ports: ["127.0.0.1:6379:6379"]
+    volumes:
+      - redis:/data
+      - ./redis:/lab:ro
+
+volumes:
+  namenode:
+  datanode-1:
+  datanode-2:
+  datanode-3:
+  clickhouse:
+  redis:

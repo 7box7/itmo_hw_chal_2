@@ -1,5 +1,2 @@
-__pycache__/
-*.pyc
 .env
-*.sqlite*
 evidence/raw/
