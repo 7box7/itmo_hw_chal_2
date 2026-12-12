@@ -1,0 +1,33 @@
+name: DDIA HW3 verification
+on:
+  push:
+    branches: ['verify/hw3-data']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [hadoop, clickhouse, redis]
+    defaults:
+      run:
+        working-directory: hw3-verification
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose --profile tools config --quiet
+      - run: bash verify.sh ${{ matrix.scenario }}
+      - name: Save real output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: output-${{ matrix.scenario }}
+          path: hw3-verification/evidence/raw/
+      - name: Service logs
+        if: failure()
+        run: docker compose logs --tail 100
+      - name: Stop stack
+        if: always()
+        run: docker compose down
