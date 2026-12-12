@@ -1,0 +1,47 @@
+name: Final DDIA HW3 audit
+on:
+  push:
+    branches: ['verify/hw3-final']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [hadoop, clickhouse, redis]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose --profile tools config --quiet
+      - run: bash verify.sh ${{ matrix.scenario }}
+      - name: Check seed and effective analyst limits
+        if: matrix.scenario == 'clickhouse'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ch() {
+            docker compose exec -T clickhouse sh -ec 'exec clickhouse-client --user default --password "$CLICKHOUSE_PASSWORD" "$@"' sh "$@"
+          }
+          actual=$(docker compose exec -T clickhouse clickhouse-client --user analyst_ro --password ddia-local-analyst --query "SELECT getSetting('readonly'), getSetting('max_memory_usage'), getSetting('max_execution_time')")
+          printf 'readonly / max_memory_usage / max_execution_time\n%s\n' "$actual"
+          test "$actual" = "$(printf '1\t2147483648\t30')"
+          quota=$(ch --query 'SHOW CREATE QUOTA analyst_quota' --format TabSeparatedRaw)
+          printf '%s\n' "$quota"
+          printf '%s\n' "$quota" | grep -Ei '1 hour.*max queries[[:space:]]*=?[[:space:]]*100'
+          actual=$(ch --query "SELECT count(), uniqExact(toYYYYMM(event_time)), min(user_id), max(user_id), uniqExact(event_type), countIf(event_type IN ('view', 'click') AND amount != 0) FROM lab.events")
+          printf 'rows / months / min user / max user / types / invalid view or click amounts\n%s\n' "$actual"
+          test "$actual" = "$(printf '10000000\t3\t1\t100000\t5\t0')"
+      - name: Save actual command output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-${{ matrix.scenario }}
+          path: evidence/raw/
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --tail 100
+      - name: Stop stack
+        if: always()
+        run: docker compose down
